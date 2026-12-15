@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Registro MW4 · Competitivo</title>
+<meta name="claude:search" content="Registro de partidas competitivas de Call of Duty Modern Warfare 4 para un grupo de amigos. Se anotan modo (Hardpoint, Search and Destroy, Hijack), mapa del mapset oficial CDL 2027, marcador, resultado y comentario, y se comparan estadísticas entre jugadores. Estilo minimalista oscuro con acento amarillo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--sf:#fff;--tx:#17171a;--mu:#6d6d73;--ln:#e3e1da;--ac:#f5c518;--win:#16a870;--loss:#d9433f;--draw:#c28a00;--cx:#8b8b90;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0f;--sf:#17171a;--tx:#f2f2f0;--mu:#8b8b90;--ln:#2a2a2f;--win:#3ecf8e;--loss:#ef5b5b;--draw:#e0b341;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0e0f;--sf:#17171a;--tx:#f2f2f0;--mu:#8b8b90;--ln:#2a2a2f;--win:#3ecf8e;--loss:#ef5b5b;--draw:#e0b341;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0;line-height:1.1;text-transform:uppercase;font-weight:800}
+h1 span{color:var(--ac)}
+.sub{color:var(--mu);font-size:13px;margin-top:4px}
+.chip{font-size:11px;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:3px 10px;white-space:nowrap}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin-bottom:22px}
+nav button{background:none;border:0;color:var(--mu);font:inherit;font-weight:600;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px}
+label,.lb{display:block;font-size:12px;color:var(--mu);margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+textarea{resize:vertical;min-height:64px}
+.row{display:grid;gap:14px;margin-bottom:16px}
+.r2{grid-template-columns:1fr 1fr}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px 8px;font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#111}
+.seg.res button.on[data-v=win]{background:var(--win);border-color:var(--win);color:#06140e}
+.seg.res button.on[data-v=loss]{background:var(--loss);border-color:var(--loss);color:#fff}
+.seg.res button.on[data-v=draw]{background:var(--draw);border-color:var(--draw);color:#111}
+.seg.res button.on[data-v=cancel]{background:var(--cx);border-color:var(--cx);color:#fff}
+.go{width:100%;background:var(--tx);color:var(--bg);border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.hint{font-size:12px;color:var(--mu);margin-top:6px}
+.ok{color:var(--win);font-size:13px;margin-top:10px;min-height:18px}
+.filters{margin-bottom:14px}
+.filters .seg button{min-width:0;padding:7px 12px;font-size:13px}
+.m{display:grid;grid-template-columns:4px 1fr auto;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.bar{align-self:stretch;border-radius:4px;background:var(--cx)}
+.win .bar{background:var(--win)}.loss .bar{background:var(--loss)}.draw .bar{background:var(--draw)}
+.m b{font-size:15px}
+.meta{font-size:12.5px;color:var(--mu)}
+.cm{font-size:13px;margin-top:4px;font-style:italic;color:var(--tx);opacity:.8;overflow-wrap:anywhere}
+.sc{text-align:right;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.win .tag{color:var(--win)}.loss .tag{color:var(--loss)}.draw .tag{color:var(--draw)}.cancel .tag{color:var(--cx)}
+.del{background:none;border:0;color:var(--mu);font-size:11px;cursor:pointer;padding:2px 0;margin-top:4px}
+.del.sure{color:var(--loss);font-weight:700}
+.empty{text-align:center;color:var(--mu);padding:36px 10px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.cmp h3{margin:22px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin-bottom:8px}
+.vs i{color:var(--ac);font-style:normal;font-weight:800;padding-bottom:10px}
+.mr{display:grid;grid-template-columns:70px 1fr 70px;gap:10px;align-items:center;padding:8px 0}
+.mr .n{font-size:12px;color:var(--mu);text-align:center;grid-column:1/-1;margin-bottom:-4px;text-transform:uppercase;letter-spacing:.05em}
+.mr .v{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.mr .v:last-child{text-align:right}
+.mr .v.lead{color:var(--ac)}
+.split{display:flex;height:8px;border-radius:6px;overflow:hidden;background:var(--ln);gap:2px}
+.split span{display:block;background:var(--mu);opacity:.5}
+.split span.lead{background:var(--ac);opacity:1}
+@media (max-width:480px){.r2{grid-template-columns:1fr}.r2.keep{grid-template-columns:1fr 1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Registro <span>MW4</span></h1><div class="sub">Competitivo · mapset CDL 2027</div></div>
+  <div class="chip" id="st">Solo este dispositivo</div>
+</header>
+<nav id="nav">
+  <button data-t="add" class="on">Registrar</button>
+  <button data-t="hist">Historial</button>
+  <button data-t="cmp">Comparar</button>
+</nav>
+
+<section id="add">
+<div class="card">
+  <div class="row">
+    <div><label for="pl">Jugador</label><input id="pl" list="pls" maxlength="24" placeholder="Tu nombre" autocomplete="off"><datalist id="pls"></datalist></div>
+  </div>
+  <div class="row"><div><span class="lb">Modo</span><div class="seg" id="mode"></div></div></div>
+  <div class="row"><div><label for="map">Mapa</label><select id="map"></select></div></div>
+  <div class="row r2 keep">
+    <div><label for="me">Tu equipo</label><input id="me" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="op">Rival</label><input id="op" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+  </div>
+  <div class="hint" id="mx" style="margin:-8px 0 16px"></div>
+  <div class="row"><div><span class="lb">Resultado</span>
+    <div class="seg res" id="res">
+      <button data-v="win">Victoria</button><button data-v="loss">Derrota</button><button data-v="draw">Empate</button><button data-v="cancel">Cancelada</button>
+    </div></div></div>
+  <div class="row"><div><label for="cm">Comentario (opcional)</label><textarea id="cm" maxlength="280" placeholder="Rotamos mal el último punto, nos cayó un cheater…"></textarea></div></div>
+  <button class="go" id="save" disabled>Guardar partida</button>
+  <div class="ok" id="ok"></div>
+</div>
+</section>
+
+<section id="hist" hidden>
+  <div class="filters"><div class="seg" id="fm"></div></div>
+  <div id="list"></div>
+</section>
+
+<section id="cmp" hidden class="cmp">
+  <div class="card">
+    <div class="lb">Ranking general</div>
+    <div class="tw"><table id="rank"></table></div>
+    <h3>Cara a cara</h3>
+    <div class="vs">
+      <div><select id="pa"></select></div><i>VS</i><div><select id="pb"></select></div>
+    </div>
+    <div id="vsout"></div>
+  </div>
+  <div class="hint" style="margin-top:10px">Las partidas canceladas no cuentan en las estadísticas. Los empates cuentan como partida jugada.</div>
+</section>
+</main>
+
+<script>
+const MODES={hp:{n:"Hardpoint",max:250,maps:["Lotus","Lithium","Munition","Reactor U92","Rooftops","Sentry"]},
+snd:{n:"Search & Destroy",max:6,maps:["Lotus","Coal","Munition","Reactor U92","Rooftops","Silkworm"]},
+hj:{n:"Hijack",max:300,maps:["Lotus","Lithium","Munition"]}};
+const RES={win:"Victoria",loss:"Derrota",draw:"Empate",cancel:"Cancelada"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let matches=[],db=null,mode="hp",res="",touched=false,filt="all";
+
+function loadLocal(){try{matches=JSON.parse(localStorage.getItem("mw4-matches")||"[]")}catch(e){matches=[]}}
+function saveLocal(){try{localStorage.setItem("mw4-matches",JSON.stringify(matches))}catch(e){}}
+
+/* tabs */
+$("#nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  ["add","hist","cmp"].forEach(id=>$("#"+id).hidden=id!==t);render()};
+
+/* form */
+function drawModes(){
+  $("#mode").innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}" class="${k===mode?"on":""}">${m.n}</button>`).join("");
+  $("#map").innerHTML=MODES[mode].maps.map(m=>`<option>${m}</option>`).join("");
+  $("#mx").textContent="Puntuación máxima: "+MODES[mode].max;
+  $("#me").max=$("#op").max=MODES[mode].max;
+}
+$("#mode").onclick=e=>{const k=e.target.dataset.k;if(!k)return;mode=k;clamp();drawModes();suggest()};
+$("#res").onclick=e=>{const v=e.target.dataset.v;if(!v)return;res=v;touched=true;drawRes();check()};
+function drawRes(){document.querySelectorAll("#res button").forEach(b=>b.classList.toggle("on",b.dataset.v===res))}
+function clamp(){["me","op"].forEach(id=>{const el=$("#"+id);if(el.value==="")return;let v=Math.max(0,Math.min(MODES[mode].max,Math.floor(+el.value||0)));el.value=v})}
+function suggest(){
+  if(touched)return;const a=$("#me").value,b=$("#op").value;
+  if(a===""||b==="")return;res=+a>+b?"win":+a<+b?"loss":"draw";drawRes();check()}
+["me","op"].forEach(id=>$("#"+id).addEventListener("input",()=>{clamp();suggest();check()}));
+$("#pl").addEventListener("input",check);
+function check(){$("#save").disabled=!($("#pl").value.trim()&&res)}
+
+$("#save").onclick=async()=>{
+  const m={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),
+    player:$("#pl").value.trim(),mode,map:$("#map").value,
+    me:$("#me").value===""?null:+$("#me").value,op:$("#op").value===""?null:+$("#op").value,
+    res,cm:$("#cm").value.trim()};
+  matches.push(m);
+  if(db){try{await db.doc("matches/"+m.id).set(m)}catch(e){}}else saveLocal();
+  try{localStorage.setItem("mw4-name",m.player)}catch(e){}
+  $("#me").value=$("#op").value=$("#cm").value="";res="";touched=false;drawRes();check();
+  $("#ok").textContent="Partida guardada ✓";setTimeout(()=>$("#ok").textContent="",2500);render()};
+
+/* history */
+function fmtDate(ts){return new Date(ts).toLocaleDateString("es-ES",{day:"2-digit",month:"short"})}
+function drawHist(){
+  const fs=[["all","Todos"],...Object.entries(MODES).map(([k,m])=>[k,m.n])];
+  $("#fm").innerHTML=fs.map(([k,n])=>`<button data-k="${k}" class="${k===filt?"on":""}">${n}</button>`).join("");
+  const L=matches.filter(m=>filt==="all"||m.mode===filt).sort((a,b)=>b.ts-a.ts);
+  $("#list").innerHTML=L.length?L.map(m=>`<div class="m ${m.res}"><div class="bar"></div><div>
+    <b>${esc(m.player)}</b> <span class="meta">· ${MODES[m.mode].n} · ${esc(m.map)} · ${fmtDate(m.ts)}</span>
+    ${m.cm?`<div class="cm">“${esc(m.cm)}”</div>`:""}</div>
+    <div><div class="sc">${m.me!=null&&m.op!=null?m.me+" – "+m.op:"—"}</div><div class="tag" style="text-align:right">${RES[m.res]}</div>
+    <div style="text-align:right"><button class="del" data-id="${m.id}">Borrar</button></div></div></div>`).join("")
+    :'<div class="empty">Todavía no hay partidas. ¡A jugar!</div>'}
+$("#fm").onclick=e=>{const k=e.target.dataset.k;if(k){filt=k;drawHist()}};
+$("#list").onclick=async e=>{const b=e.target.closest(".del");if(!b)return;
+  if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="¿Seguro?";setTimeout(()=>{b.classList.remove("sure");b.textContent="Borrar"},3000);return}
+  const id=b.dataset.id;matches=matches.filter(m=>m.id!==id);
+  if(db){try{await db.doc("matches/"+id).delete()}catch(e){}}else saveLocal();render()};
+
+/* stats */
+function stats(name){
+  const L=matches.filter(m=>m.player===name&&m.res!=="cancel");
+  const w=L.filter(m=>m.res==="win").length,l=L.filter(m=>m.res==="loss").length,d=L.filter(m=>m.res==="draw").length;
+  const sc=L.filter(m=>m.me!=null);
+  const o={n:L.length,w,l,d,pct:L.length?Math.round(w/L.length*100):0,avg:sc.length?Math.round(sc.reduce((a,m)=>a+m.me,0)/sc.length):0,modes:{}};
+  Object.keys(MODES).forEach(k=>{const x=L.filter(m=>m.mode===k);o.modes[k]={n:x.length,pct:x.length?Math.round(x.filter(m=>m.res==="win").length/x.length*100):0}});
+  return o}
+function players(){return [...new Set(matches.map(m=>m.player))].sort((a,b)=>a.localeCompare(b))}
+function drawCmp(){
+  const P=players();
+  const S=P.map(p=>[p,stats(p)]).sort((a,b)=>b[1].pct-a[1].pct||b[1].n-a[1].n);
+  $("#rank").innerHTML=P.length?`<tr><th>#&nbsp;Jugador</th><th>PJ</th><th>V</th><th>D</th><th>E</th><th>% V</th></tr>`+
+    S.map(([p,s],i)=>`<tr><td>${i+1}. <b>${esc(p)}</b></td><td>${s.n}</td><td>${s.w}</td><td>${s.l}</td><td>${s.d}</td><td><b>${s.pct}%</b></td></tr>`).join("")
+    :'<tr><td class="empty">Aún no hay jugadores.</td></tr>';
+  const pa=$("#pa"),pb=$("#pb"),va=pa.value,vb=pb.value;
+  const opts=P.map(p=>`<option>${esc(p)}</option>`).join("");
+  pa.innerHTML=pb.innerHTML=opts;
+  pa.value=P.includes(va)?va:P[0]||"";pb.value=P.includes(vb)?vb:(P[1]||P[0]||"");
+  drawVs()}
+function drawVs(){
+  const a=$("#pa").value,b=$("#pb").value;
+  if(!a||!b){$("#vsout").innerHTML='<div class="empty">Registra partidas de al menos dos jugadores para compararlos.</div>';return}
+  const A=stats(a),B=stats(b);
+  const rows=[["Partidas",A.n,B.n,""],["Victorias",A.w,B.w,""],["% victorias",A.pct,B.pct,"%"],["Puntos medios",A.avg,B.avg,""]];
+  Object.entries(MODES).forEach(([k,m])=>rows.push(["% V "+m.n,A.modes[k].pct,B.modes[k].pct,"%"]));
+  $("#vsout").innerHTML=rows.map(([n,x,y,u])=>{
+    const t=x+y||1,lx=x>y,ly=y>x;
+    return `<div class="mr"><div class="n">${esc(n)}</div><div class="v ${lx?"lead":""}">${x}${u}</div>
+    <div class="split" style="flex-direction:row"><span class="${lx?"lead":""}" style="flex:${x||.001}"></span><span class="${ly?"lead":""}" style="flex:${y||.001}"></span></div>
+    <div class="v ${ly?"lead":""}">${y}${u}</div></div>`}).join("")}
+$("#pa").onchange=$("#pb").onchange=drawVs;
+
+function render(){
+  $("#pls").innerHTML=players().map(p=>`<option value="${esc(p)}">`).join("");
+  drawHist();drawCmp()}
+
+/* init */
+try{const n=localStorage.getItem("mw4-name");if(n)$("#pl").value=n}catch(e){}
+loadLocal();drawModes();render();check();
+const FB_URL="https://console.firebase.google.com/project/registro-mw4/database/registro-mw4-default-rtdb/rules"; // <-- pega aquí la URL de tu Firebase Realtime Database
+if(FB_URL){
+  const base=FB_URL.replace(/\/$/,"");
+  db={doc:p=>{const u=base+"/"+p+".json";return{
+    set:m=>fetch(u,{method:"PUT",body:JSON.stringify(m)}).then(r=>{if(!r.ok)throw 0}),
+    delete:()=>fetch(u,{method:"DELETE"})}}};
+  let last="";
+  const pull=()=>fetch(base+"/matches.json").then(r=>r.json()).then(o=>{
+    const j=JSON.stringify(o||{});if(j===last)return;last=j;
+    matches=Object.values(o||{});$("#st").textContent="Compartido";render()}).catch(()=>{});
+  pull();setInterval(pull,6000);
+}
+</script>
+</body>
+</html>
