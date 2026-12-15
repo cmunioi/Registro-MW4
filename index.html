@@ -229,7 +229,7 @@ function render(){
 /* init */
 try{const n=localStorage.getItem("mw4-name");if(n)$("#pl").value=n}catch(e){}
 loadLocal();drawModes();render();check();
-const FB_URL="https://console.firebase.google.com/project/registro-mw4/database/registro-mw4-default-rtdb/rules"; // <-- pega aquí la URL de tu Firebase Realtime Database
+const FB_URL="https://registro-mw4-default-rtdb.europe-west1.firebasedatabase.app"; // <-- pega aquí la URL de tu Firebase Realtime Database
 if(FB_URL){
   const base=FB_URL.replace(/\/$/,"");
   db={doc:p=>{const u=base+"/"+p+".json";return{
