@@ -96,6 +96,11 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
     <div><label for="op">Rival</label><input id="op" type="number" inputmode="numeric" min="0" placeholder="0"></div>
   </div>
   <div class="hint" id="mx" style="margin:-8px 0 16px"></div>
+  <div class="row r2 keep">
+    <div><label for="kd">K/D (opcional)</label><input id="kd" type="number" inputmode="decimal" step="0.01" min="0" placeholder="1.25"></div>
+    <div id="hpw" hidden><label for="hp">Tiempo en punto (opcional)</label><input id="hp" inputmode="numeric" maxlength="6" placeholder="mm:ss"></div>
+    <div id="hjw" hidden><label for="hjp">Puntos aportados (opcional)</label><input id="hjp" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+  </div>
   <div class="row"><div><span class="lb">Resultado</span>
     <div class="seg res" id="res">
       <button data-v="win">Victoria</button><button data-v="loss">Derrota</button><button data-v="draw">Empate</button><button data-v="cancel">Cancelada</button>
@@ -148,6 +153,7 @@ function drawModes(){
   $("#map").innerHTML=MODES[mode].maps.map(m=>`<option>${m}</option>`).join("");
   $("#mx").textContent="Puntuación máxima: "+MODES[mode].max;
   $("#me").max=$("#op").max=MODES[mode].max;
+  $("#hpw").hidden=mode!=="hp";$("#hjw").hidden=mode!=="hj";
 }
 $("#mode").onclick=e=>{const k=e.target.dataset.k;if(!k)return;mode=k;clamp();drawModes();suggest()};
 $("#res").onclick=e=>{const v=e.target.dataset.v;if(!v)return;res=v;touched=true;drawRes();check()};
@@ -165,20 +171,26 @@ $("#save").onclick=async()=>{
     player:$("#pl").value.trim(),mode,map:$("#map").value,
     me:$("#me").value===""?null:+$("#me").value,op:$("#op").value===""?null:+$("#op").value,
     res,cm:$("#cm").value.trim()};
+  const kd=parseFloat($("#kd").value);if(!isNaN(kd)&&kd>=0)m.kd=Math.round(kd*100)/100;
+  if(mode==="hp"){const t=parseTime($("#hp").value);if(t!=null)m.hill=t}
+  if(mode==="hj"&&$("#hjp").value!=="")m.hjp=Math.max(0,Math.floor(+$("#hjp").value));
   matches.push(m);
   if(db){try{await db.doc("matches/"+m.id).set(m)}catch(e){}}else saveLocal();
   try{localStorage.setItem("mw4-name",m.player)}catch(e){}
-  $("#me").value=$("#op").value=$("#cm").value="";res="";touched=false;drawRes();check();
+  $("#me").value=$("#op").value=$("#cm").value=$("#kd").value=$("#hp").value=$("#hjp").value="";res="";touched=false;drawRes();check();
   $("#ok").textContent="Partida guardada ✓";setTimeout(()=>$("#ok").textContent="",2500);render()};
 
 /* history */
+function parseTime(v){v=v.trim();if(!v)return null;let t;if(v.includes(":")){const p=v.split(":");t=(+p[0]||0)*60+(+p[1]||0)}else t=+v;return isNaN(t)||t<0?null:Math.round(t)}
+function fmtT(t){return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function ex(m){let r="";if(m.kd!=null)r+=" · K/D "+m.kd;if(m.hill!=null)r+=" · Punto "+fmtT(m.hill);if(m.hjp!=null)r+=" · "+m.hjp+" pts";return r}
 function fmtDate(ts){return new Date(ts).toLocaleDateString("es-ES",{day:"2-digit",month:"short"})}
 function drawHist(){
   const fs=[["all","Todos"],...Object.entries(MODES).map(([k,m])=>[k,m.n])];
   $("#fm").innerHTML=fs.map(([k,n])=>`<button data-k="${k}" class="${k===filt?"on":""}">${n}</button>`).join("");
   const L=matches.filter(m=>filt==="all"||m.mode===filt).sort((a,b)=>b.ts-a.ts);
   $("#list").innerHTML=L.length?L.map(m=>`<div class="m ${m.res}"><div class="bar"></div><div>
-    <b>${esc(m.player)}</b> <span class="meta">· ${MODES[m.mode].n} · ${esc(m.map)} · ${fmtDate(m.ts)}</span>
+    <b>${esc(m.player)}</b> <span class="meta">· ${MODES[m.mode].n} · ${esc(m.map)} · ${fmtDate(m.ts)}${ex(m)}</span>
     ${m.cm?`<div class="cm">“${esc(m.cm)}”</div>`:""}</div>
     <div><div class="sc">${m.me!=null&&m.op!=null?m.me+" – "+m.op:"—"}</div><div class="tag" style="text-align:right">${RES[m.res]}</div>
     <div style="text-align:right"><button class="del" data-id="${m.id}">Borrar</button></div></div></div>`).join("")
@@ -196,13 +208,15 @@ function stats(name){
   const sc=L.filter(m=>m.me!=null);
   const o={n:L.length,w,l,d,pct:L.length?Math.round(w/L.length*100):0,avg:sc.length?Math.round(sc.reduce((a,m)=>a+m.me,0)/sc.length):0,modes:{}};
   Object.keys(MODES).forEach(k=>{const x=L.filter(m=>m.mode===k);o.modes[k]={n:x.length,pct:x.length?Math.round(x.filter(m=>m.res==="win").length/x.length*100):0}});
+  const av=(key,r)=>{const x=L.filter(m=>m[key]!=null);return x.length?Math.round(x.reduce((a,m)=>a+m[key],0)/x.length*r)/r:null};
+  o.kd=av("kd",100);o.hill=av("hill",1);o.hjp=av("hjp",10);
   return o}
 function players(){return [...new Set(matches.map(m=>m.player))].sort((a,b)=>a.localeCompare(b))}
 function drawCmp(){
   const P=players();
   const S=P.map(p=>[p,stats(p)]).sort((a,b)=>b[1].pct-a[1].pct||b[1].n-a[1].n);
-  $("#rank").innerHTML=P.length?`<tr><th>#&nbsp;Jugador</th><th>PJ</th><th>V</th><th>D</th><th>E</th><th>% V</th></tr>`+
-    S.map(([p,s],i)=>`<tr><td>${i+1}. <b>${esc(p)}</b></td><td>${s.n}</td><td>${s.w}</td><td>${s.l}</td><td>${s.d}</td><td><b>${s.pct}%</b></td></tr>`).join("")
+  $("#rank").innerHTML=P.length?`<tr><th>#&nbsp;Jugador</th><th>PJ</th><th>V</th><th>D</th><th>E</th><th>% V</th><th>K/D</th></tr>`+
+    S.map(([p,s],i)=>`<tr><td>${i+1}. <b>${esc(p)}</b></td><td>${s.n}</td><td>${s.w}</td><td>${s.l}</td><td>${s.d}</td><td><b>${s.pct}%</b></td><td>${s.kd==null?"—":s.kd.toFixed(2)}</td></tr>`).join("")
     :'<tr><td class="empty">Aún no hay jugadores.</td></tr>';
   const pa=$("#pa"),pb=$("#pb"),va=pa.value,vb=pb.value;
   const opts=P.map(p=>`<option>${esc(p)}</option>`).join("");
@@ -212,14 +226,18 @@ function drawCmp(){
 function drawVs(){
   const a=$("#pa").value,b=$("#pb").value;
   if(!a||!b){$("#vsout").innerHTML='<div class="empty">Registra partidas de al menos dos jugadores para compararlos.</div>';return}
-  const A=stats(a),B=stats(b);
-  const rows=[["Partidas",A.n,B.n,""],["Victorias",A.w,B.w,""],["% victorias",A.pct,B.pct,"%"],["Puntos medios",A.avg,B.avg,""]];
+  const A=stats(a),B=stats(b),f2=v=>v.toFixed(2);
+  const rows=[["Partidas",A.n,B.n],["Victorias",A.w,B.w],["Derrotas",A.l,B.l,"",1],["Empates",A.d,B.d],["% victorias",A.pct,B.pct,"%"],["Puntos medios",A.avg,B.avg]];
+  if(A.kd!=null||B.kd!=null)rows.push(["K/D medio",A.kd,B.kd,"",0,f2]);
+  if(A.hill!=null||B.hill!=null)rows.push(["Tiempo medio en punto",A.hill,B.hill,"",0,fmtT]);
+  if(A.hjp!=null||B.hjp!=null)rows.push(["Puntos medios Hijack",A.hjp,B.hjp]);
   Object.entries(MODES).forEach(([k,m])=>rows.push(["% V "+m.n,A.modes[k].pct,B.modes[k].pct,"%"]));
-  $("#vsout").innerHTML=rows.map(([n,x,y,u])=>{
-    const t=x+y||1,lx=x>y,ly=y>x;
-    return `<div class="mr"><div class="n">${esc(n)}</div><div class="v ${lx?"lead":""}">${x}${u}</div>
-    <div class="split" style="flex-direction:row"><span class="${lx?"lead":""}" style="flex:${x||.001}"></span><span class="${ly?"lead":""}" style="flex:${y||.001}"></span></div>
-    <div class="v ${ly?"lead":""}">${y}${u}</div></div>`}).join("")}
+  $("#vsout").innerHTML=rows.map(([n,x,y,u="",low,fm])=>{
+    fm=fm||String;const both=x!=null&&y!=null;
+    const lx=both&&(low?x<y:x>y),ly=both&&(low?y<x:y>x);
+    return `<div class="mr"><div class="n">${esc(n)}</div><div class="v ${lx?"lead":""}">${x==null?"—":fm(x)+u}</div>
+    <div class="split"><span class="${lx?"lead":""}" style="flex:${x||.001}"></span><span class="${ly?"lead":""}" style="flex:${y||.001}"></span></div>
+    <div class="v ${ly?"lead":""}">${y==null?"—":fm(y)+u}</div></div>`}).join("")}
 $("#pa").onchange=$("#pb").onchange=drawVs;
 
 function render(){
